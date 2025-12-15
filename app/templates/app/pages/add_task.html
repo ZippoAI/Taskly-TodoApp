@@ -1,0 +1,435 @@
+{% extends "app/includes/base.html" %}
+
+{% block content %}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #0a0f0a;
+        color: #e8e8e8;
+        line-height: 1.5;
+    }
+
+    .form-container {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 40px 20px 60px;
+    }
+
+    /* Header */
+    .form-header {
+        margin-bottom: 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #7a8a7e;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 20px;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: #22c55e;
+    }
+
+    .form-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.5px;
+    }
+
+    .form-subtitle {
+        color: #7a8a7e;
+        font-size: 14px;
+    }
+
+    /* Form Card */
+    .form-card {
+        background: #111611;
+        border: 1px solid #1e2920;
+        border-radius: 8px;
+        padding: 32px;
+    }
+
+    /* Form Groups */
+    .field-group {
+        margin-bottom: 28px;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #e8e8e8;
+        margin-bottom: 10px;
+    }
+
+    .required {
+        color: #22c55e;
+        margin-left: 2px;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 12px 14px;
+        background: #1a201a;
+        border: 1px solid #2d3a2f;
+        border-radius: 6px;
+        color: #e8e8e8;
+        font-size: 15px;
+        transition: all 0.2s;
+        font-family: inherit;
+    }
+
+    .field-input:focus {
+        outline: none;
+        border-color: #22c55e;
+        background: #1f251f;
+    }
+
+    .field-input::placeholder {
+        color: #5a6a5e;
+    }
+
+    .field-textarea {
+        min-height: 140px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .field-hint {
+        display: block;
+        margin-top: 8px;
+        font-size: 13px;
+        color: #7a8a7e;
+    }
+
+    /* Info Box */
+    .info-box {
+        background: #14532d;
+        border: 1px solid #166534;
+        border-radius: 6px;
+        padding: 16px;
+        margin-top: 32px;
+    }
+
+    .info-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #4ade80;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .info-list {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .info-list li {
+        color: #86efac;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    /* Action Buttons */
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 32px;
+        border-top: 1px solid #1e2920;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+
+    .btn-create {
+        background: #16a34a;
+        color: #fff;
+    }
+
+    .btn-create:hover {
+        background: #15803d;
+    }
+
+    .btn-create:disabled {
+        background: #14532d;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .btn-cancel {
+        background: #1a201a;
+        border: 1px solid #2d3a2f;
+        color: #e8e8e8;
+    }
+
+    .btn-cancel:hover {
+        background: #222a22;
+        border-color: #3d4a3f;
+    }
+
+    /* Character Counter */
+    .char-counter {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #7a8a7e;
+        text-align: right;
+    }
+
+    .char-counter.warning {
+        color: #fb923c;
+    }
+
+    /* Validation States */
+    .field-input:invalid:not(:focus):not(:placeholder-shown) {
+        border-color: #dc2626;
+    }
+
+    .field-input:valid:not(:focus):not(:placeholder-shown) {
+        border-color: #16a34a;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 30px 16px 50px;
+        }
+
+        .form-card {
+            padding: 24px;
+        }
+
+        .form-title {
+            font-size: 24px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .field-input {
+            font-size: 16px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .form-card {
+            padding: 20px;
+        }
+
+        .field-group {
+            margin-bottom: 24px;
+        }
+
+        .info-box {
+            padding: 14px;
+        }
+    }
+
+    /* Loading State */
+    .btn-create.loading {
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    .btn-create.loading::before {
+        content: '';
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+<div class="form-container">
+    <!-- Header -->
+    <div class="form-header">
+        <a href="{% url 'task' %}" class="back-link">
+            <span>←</span>
+            <span>Back to Tasks</span>
+        </a>
+        <h1 class="form-title">Create Task</h1>
+        <p class="form-subtitle">Add a new task to your list</p>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" class="form-card" id="taskForm">
+        {% csrf_token %}
+        
+        <!-- Title Field -->
+        <div class="field-group">
+            <label for="id_title" class="field-label">
+                Task Title<span class="required">*</span>
+            </label>
+            <input type="text" 
+                   name="title" 
+                   id="id_title" 
+                   class="field-input"
+                   placeholder="Enter task title"
+                   maxlength="200"
+                   required
+                   autofocus>
+            <span class="field-hint">Clear and concise description of what needs to be done</span>
+            <span class="char-counter" id="titleCounter">0/200</span>
+        </div>
+        
+        <!-- Description Field -->
+        <div class="field-group">
+            <label for="id_description" class="field-label">Description</label>
+            <textarea name="description" 
+                      id="id_description" 
+                      class="field-input field-textarea"
+                      placeholder="Add additional details or notes..."></textarea>
+            <span class="field-hint">Optional: Provide more context about this task</span>
+        </div>
+        
+        <!-- Due Date Field -->
+        <div class="field-group">
+            <label for="id_due_at" class="field-label">
+                Due Date & Time<span class="required">*</span>
+            </label>
+            <input type="datetime-local" 
+                   name="due_at" 
+                   id="id_due_at" 
+                   class="field-input"
+                   required>
+            <span class="field-hint">When should this task be completed?</span>
+        </div>
+        
+        <!-- Info Box -->
+        <div class="info-box">
+            <div class="info-title">
+                <span>💡</span>
+                <span>Tips for Better Tasks</span>
+            </div>
+            <ul class="info-list">
+                <li>Use action verbs to start your task titles</li>
+                <li>Set realistic deadlines you can meet</li>
+                <li>Break down large tasks into smaller ones</li>
+                <li>Add context in the description field</li>
+            </ul>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-create" id="submitBtn">
+                <span>+</span>
+                <span>Create Task</span>
+            </button>
+            <a href="{% url 'task' %}" class="btn btn-cancel">
+                <span>Cancel</span>
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('taskForm');
+    const titleInput = document.getElementById('id_title');
+    const descTextarea = document.getElementById('id_description');
+    const dueDateInput = document.getElementById('id_due_at');
+    const submitBtn = document.getElementById('submitBtn');
+    const titleCounter = document.getElementById('titleCounter');
+
+    // Set default due date to tomorrow at 5 PM
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(17, 0, 0, 0);
+    dueDateInput.value = tomorrow.toISOString().slice(0, 16);
+    dueDateInput.min = new Date().toISOString().slice(0, 16);
+
+    // Title character counter
+    titleInput.addEventListener('input', function() {
+        const count = this.value.length;
+        titleCounter.textContent = `${count}/200`;
+        
+        if (count > 180) {
+            titleCounter.classList.add('warning');
+        } else {
+            titleCounter.classList.remove('warning');
+        }
+    });
+
+    // Auto-resize textarea
+    descTextarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        // Validate due date is not in the past
+        const selectedDate = new Date(dueDateInput.value);
+        const now = new Date();
+        
+        if (selectedDate < now) {
+            e.preventDefault();
+            alert('Due date must be in the future');
+            dueDateInput.focus();
+            return;
+        }
+
+        // Show loading state
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Creating...</span>';
+    });
+
+    // Prevent accidental navigation
+    let formChanged = false;
+    
+    form.addEventListener('input', function() {
+        formChanged = true;
+    });
+
+    window.addEventListener('beforeunload', function(e) {
+        if (formChanged && !submitBtn.disabled) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+});
+</script>
+
+{% endblock content %}
